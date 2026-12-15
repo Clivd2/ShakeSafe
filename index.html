@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ShakeSafe is an interactive, educational earthquake and structural resonance simulator for a simplified multi-storey shear building." />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>ShakeSafe — Earthquake &amp; Structural Resonance Simulator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='0' fill='%23b45324'/%3E%3Cpath d='M9 23V11h4v12zm5 0V7h4v16zm5 0v-8h4v8z' fill='%23fdf6ea'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/math-utils.js" defer></script>
+  <script src="js/model.js" defer></script>
+  <script src="js/signals.js" defer></script>
+  <script src="js/response.js" defer></script>
+  <script src="js/simulation.js" defer></script>
+  <script src="js/renderer.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/city-kit.js" defer></script>
+  <script src="js/city-layout.js" defer></script>
+  <script src="js/city-architecture.js" defer></script>
+  <script src="js/city-skyline.js" defer></script>
+  <script src="js/city-ground.js" defer></script>
+  <script src="js/city-vegetation.js" defer></script>
+  <script src="js/city-props.js" defer></script>
+  <script src="js/city-heroes.js" defer></script>
+  <script src="js/city.js" defer></script>
+  <script src="js/home-hero.js" defer></script>
+  <script src="js/equations.js" defer></script>
+  <script src="js/learn-visuals.js" defer></script>
+  <script src="js/concrete.js" defer></script>
+  <script src="js/motion.js" defer></script>
+</head>
+
+<body>
+  <!-- Interactive wet-concrete background (painted by js/concrete.js) -->
+  <div class="bg-shapes" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#simulator" aria-label="ShakeSafe home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 34 34" fill="none" width="34" height="34">
+          <rect x="0.5" y="0.5" width="33" height="33" rx="0" fill="#b45324" stroke="#8f3f1a" />
+          <path d="M10 24V12.5h3.6V24H10Zm5.2 0V8.5h3.6V24h-3.6Zm5.2 0v-7.4h3.6V24h-3.6Z" fill="#fdf6ea" />
+          <path d="M5.5 27.2c1.4 0 1.4-1.7 2.8-1.7s1.4 1.7 2.8 1.7 1.4-1.7 2.8-1.7 1.4 1.7 2.8 1.7 1.4-1.7 2.8-1.7 1.4 1.7 2.8 1.7 1.4-1.7 2.8-1.7" stroke="#f3c9a2" stroke-width="1.2" stroke-linecap="round" opacity=".8" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Shake<span>Safe</span></strong>
+        <small>Structural Resonance Lab</small>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="nav-link is-active" href="#home">Home</a>
+      <a class="nav-link" href="#simulator">Simulator</a>
+      <a class="nav-link" href="#learn">Learn</a>
+      <a class="nav-link" href="#about">About</a>
+    </nav>
+
+    <div class="header-actions">
+      <span class="header-tag"><span class="pulse-dot" aria-hidden="true"></span> Educational model</span>
+      <button type="button" id="nightToggle" class="night-toggle" title="Toggle night mode" aria-label="Toggle night mode" aria-pressed="false">
+        <span class="night-icon" aria-hidden="true">
+          <svg class="icon-moon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 9.6A6 6 0 0 1 6.4 2.6 6 6 0 1 0 13.4 9.6Z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3" /><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1" /></svg>
+        </span>
+        <span class="night-label">Night</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Home / landing -->
+  <section class="home-hero" id="home" aria-label="ShakeSafe home">
+    <canvas id="homeHeroCanvas" class="home-hero-canvas" aria-hidden="true"></canvas>
+    <div class="home-hero-inner">
+      <span class="home-mark" aria-hidden="true">
+        <svg viewBox="0 0 34 34" fill="none" width="84" height="84">
+          <rect x="0.5" y="0.5" width="33" height="33" rx="0" fill="#b45324" stroke="#8f3f1a" />
+          <path d="M10 24V12.5h3.6V24H10Zm5.2 0V8.5h3.6V24h-3.6Zm5.2 0v-7.4h3.6V24h-3.6Z" fill="#fdf6ea" />
+          <path d="M5.5 27.2c1.4 0 1.4-1.7 2.8-1.7s1.4 1.7 2.8 1.7 1.4-1.7 2.8-1.7 1.4 1.7 2.8 1.7 1.4-1.7 2.8-1.7 1.4 1.7 2.8 1.7 1.4-1.7 2.8-1.7" stroke="#f3c9a2" stroke-width="1.2" stroke-linecap="round" opacity=".8" />
+        </svg>
+      </span>
+      <p class="home-wordmark">SHAKESAFE</p>
+      <p class="home-tagline">DESIGN A BUILDING. SHAKE IT. UNDERSTAND IT.</p>
+    </div>
+    <a class="home-scroll" href="#simulator" aria-label="Scroll to the simulator">
+      <span>SCROLL TO EXPLORE</span>
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" /></svg>
+    </a>
+  </section>
+
+  <main class="page">
+    <div class="page-inner">
+      <!-- Section: Interactive structural dynamics -->
+      <section class="site-section" id="simulator" aria-labelledby="simulatorRibbon">
+        <header class="section-ribbon">
+          <span class="ribbon-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h2.6l1.8-4.6L8 12.4l1.7-4.4H15" /></svg></span>
+          <h2 class="ribbon-title" id="simulatorRibbon">Interactive Structural Dynamics</h2>
+          <span class="ribbon-meta">Live MDOF model</span>
+        </header>
+
+        <section class="intro" aria-labelledby="pageTitle">
+          <div class="intro-copy">
+          <h1 id="pageTitle">Design a building.<br /><em>Shake it.</em> Understand it.</h1>
+          <div class="intro-actions">
+            <a class="btn btn-primary" href="#cityWorld">
+              <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13V7l6-4 6 4v6" /><path d="M6 13V9h4v4" /></svg></span>
+              Explore the 3D city
+            </a>
+            <a class="btn btn-ghost" href="#learn">Learn the mechanics</a>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Main dashboard -->
+      <div class="section-lead">
+        <span class="section-lead-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5V5.2L8 2l5 3.2v8.3" /><path d="M6 13.5V9.3h4v4.2" /></svg></span>
+        <div class="section-lead-copy">
+          <h2>Build it, shake it, compare it</h2>
+        </div>
+      </div>
+
+      <section class="dashboard" aria-label="Building simulator dashboard">
+        <!-- Left controls -->
+        <aside class="panel control-panel">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">Model inputs</p>
+              <h2>Building designer</h2>
+            </div>
+            <span class="panel-index" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5V5.2L8 2l5 3.2v8.3" /><path d="M6 13.5V9.3h4v4.2" /><path d="M6 6.4h.01M10 6.4h.01" /></svg></span>
+          </div>
+
+          <div class="panel-body">
+            <div class="material-block">
+              <div class="material-head">
+                <span class="field-label">Structural material</span>
+                <span class="material-blurb" id="materialBlurb">High stiffness · low damping</span>
+              </div>
+              <div class="material-picker" role="group" aria-label="Structural material">
+                <button type="button" class="material-btn" data-material="steel">
+                  <span class="material-swatch steel"></span>
+                  <span class="material-name">Steel</span>
+                  <span class="material-meta">90 MN/m</span>
+                </button>
+                <button type="button" class="material-btn is-active" data-material="concrete">
+                  <span class="material-swatch concrete"></span>
+                  <span class="material-name">Concrete</span>
+                  <span class="material-meta">45 MN/m</span>
+                </button>
+                <button type="button" class="material-btn" data-material="wood">
+                  <span class="material-swatch wood"></span>
+                  <span class="material-name">Timber</span>
+                  <span class="material-meta">15 MN/m</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="floors">Number of floors</label>
+                <output class="value-chip" id="floorsValue" for="floors">6</output>
+              </div>
+              <input class="range" type="range" id="floors" min="1" max="10" step="1" value="6" />
+              <div class="field-foot"><span>1 storey</span><span id="heightNote">19.2 m tall</span><span>10 storeys</span></div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="mass">Mass per floor</label>
+                <output class="value-chip" id="massValue" for="mass">180 t</output>
+              </div>
+              <input class="range" type="range" id="mass" min="50" max="500" step="5" value="180" />
+              <div class="field-foot"><span>50 t</span><span>Lumped floor mass</span><span>500 t</span></div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="stiffness">Storey stiffness</label>
+                <output class="value-chip" id="stiffnessValue" for="stiffness">45 MN/m</output>
+              </div>
+              <input class="range" type="range" id="stiffness" min="5" max="150" step="1" value="45" />
+              <div class="field-foot"><span>5</span><span>Per storey · shear frame</span><span>150 MN/m</span></div>
+            </div>
+
+            <div class="field damping-field">
+              <div class="field-head">
+                <label for="dampingRatio">Structural damping <span class="label-math">ζ</span></label>
+                <div class="field-actions">
+                  <output class="value-chip" id="dampingValue" for="dampingRatio">5.0%</output>
+                  <label class="switch" title="Enable or disable structural damping">
+                    <input type="checkbox" id="dampingToggle" checked aria-label="Enable structural damping" />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              </div>
+              <input class="range" type="range" id="dampingRatio" min="0.5" max="10" step="0.5" value="5" />
+              <div class="field-foot"><span>0.5%</span><span id="dampingNote">Rayleigh damping · ON</span><span>10%</span></div>
+            </div>
+
+            <div class="mini-summary">
+              <div><span>Total mass</span><strong id="totalMass">1,080 t</strong></div>
+              <div><span>Height</span><strong id="totalHeight">19.2 m</strong></div>
+              <div><span>Base fixity</span><strong>Fixed</strong></div>
+            </div>
+
+            <p class="panel-note">Material presets set a typical starting point. Every value remains editable.</p>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="panel-head compact-head">
+            <div>
+              <p class="kicker">Excitation</p>
+              <h2>Earthquake simulator</h2>
+            </div>
+            <span class="panel-index" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h2.2L5 4.2l2.6 8L9.9 6l1.2 2H15" /></svg></span>
+          </div>
+
+          <div class="panel-body">
+            <div class="field">
+              <label for="excitationMode">Ground-motion mode</label>
+              <div class="select-wrap">
+                <select id="excitationMode">
+                  <option value="harmonic">Harmonic shaking</option>
+                  <option value="sweep">Frequency sweep</option>
+                  <option value="elcentro">El Centro–inspired · synthetic</option>
+                  <option value="kobe">Kobe–inspired · synthetic</option>
+                  <option value="mexico">Mexico City–inspired · synthetic</option>
+                  <option value="northridge">Northridge–inspired · synthetic</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="signal-note" id="signalNote">
+              <span class="signal-dot"></span>
+              <span id="signalDescription">Steady harmonic ground acceleration at the selected frequency.</span>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="frequency" id="frequencyLabel">Excitation frequency</label>
+                <div class="field-actions">
+                  <output class="value-chip" id="frequencyValue" for="frequency">0.80 Hz</output>
+                  <button type="button" class="mini-btn" id="snapResonance" title="Set excitation frequency to the first natural frequency">f₁</button>
+                </div>
+              </div>
+              <input class="range" type="range" id="frequency" min="0.1" max="10" step="0.01" value="0.8" />
+              <div class="field-foot"><span>0.1 Hz</span><span id="freqHint">Dominant frequency</span><span>10 Hz</span></div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="intensity">Vibration intensity</label>
+                <output class="value-chip" id="intensityValue" for="intensity">0.25 g</output>
+              </div>
+              <input class="range" type="range" id="intensity" min="0.02" max="1" step="0.01" value="0.25" />
+              <div class="field-foot"><span>0.02 g</span><span id="pgaNote">2.45 m/s² peak</span><span>1.00 g</span></div>
+            </div>
+
+            <div class="preset-disclaimer" id="presetDisclaimer" hidden>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.5 15 14H1L8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 6v3.4M8 11.4v.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <span>Illustrative synthetic waveform inspired by a historical event. It is <strong>not</strong> a digitised earthquake record.</span>
+            </div>
+
+            <div class="excitation-readout">
+              <div><span>Current</span><strong id="excitationCurrent">0.80 Hz</strong></div>
+              <div><span>Signal</span><strong id="excitationKind">Harmonic</strong></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center visual -->
+        <section class="panel visual-panel" aria-label="Live building visualization">
+          <div class="panel-head visual-head">
+            <div>
+              <p class="kicker">Live visualization</p>
+              <h2>Structural response</h2>
+            </div>
+            <div class="status-pill" id="simStatusPill" data-status="idle">
+              <span class="status-dot"></span>
+              <span id="simStatusText">Ready</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="buildingCanvas" aria-label="Animated multi-storey building responding to simulated ground motion"></canvas>
+
+            <div class="canvas-hud hud-top" aria-hidden="true">
+              <div class="hud-group">
+                <span class="hud-live-dot"></span>
+                <span id="hudStatus">Awaiting excitation</span>
+              </div>
+              <div class="hud-group hud-right">
+                <span id="hudTime">t = 0.00 s</span>
+                <span class="hud-sep"></span>
+                <span id="hudGain">visual ×1</span>
+              </div>
+            </div>
+
+            <div class="canvas-hud hud-bottom" aria-hidden="true">
+              <div class="severity-legend">
+                <span class="legend-title">Drift severity</span>
+                <span class="legend-item"><i class="swatch low"></i>Low</span>
+                <span class="legend-item"><i class="swatch mid"></i>Moderate</span>
+                <span class="legend-item"><i class="swatch high"></i>High</span>
+              </div>
+              <span class="hud-peak" id="hudPeak">Peak 0.0 mm</span>
+            </div>
+          </div>
+
+          <div class="canvas-caption">
+            <div class="caption-item">
+              <span>Ground motion</span>
+              <strong id="captionSignal">Harmonic · 0.80 Hz</strong>
+            </div>
+            <div class="caption-item">
+              <span>Peak ground accel.</span>
+              <strong id="captionPga">2.45 m/s²</strong>
+            </div>
+            <div class="caption-item">
+              <span>Model</span>
+              <strong id="captionModel">6-storey shear frame</strong>
+            </div>
+          </div>
+
+          <div class="run-bar">
+            <div class="run-actions">
+              <button type="button" class="btn btn-primary" id="startBtn">
+                <span class="btn-icon" id="startIcon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="15" height="15"><path d="M4.5 2.8 13 8l-8.5 5.2V2.8Z" fill="currentColor"/></svg>
+                </span>
+                <span id="startLabel">Start simulation</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+            </div>
+            <div class="run-meta">
+              <span>RK4</span>
+              <span class="meta-dot"></span>
+              <span id="stepMeta">Δt 2.0 ms</span>
+              <span class="meta-dot"></span>
+              <span id="dofMeta">6 DOF</span>
+            </div>
+          </div>
+
+          <p class="visual-note">Lateral displacement is exaggerated for visibility. Values in the insights panel are simulated. Base is fixed; motion measured relative to ground.</p>
+        </section>
+
+        <!-- Right insights -->
+        <aside class="panel insights-panel" aria-label="Engineering insights">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">Simulation metrics</p>
+              <h2>Engineering insights</h2>
+            </div>
+            <span class="panel-index" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5a6.5 6.5 0 1 1 12 0" /><path d="M8 12.5 11 8" /><path d="M2 12.5h1.6M12.4 12.5H14" /></svg></span>
+          </div>
+
+          <div class="panel-body">
+            <div class="response-card" id="responseCard" data-level="low">
+              <div class="response-top">
+                <span>Simulated response indicator</span>
+                <span class="response-beacon" aria-hidden="true"></span>
+              </div>
+              <div class="response-level" id="responseLevel">LOW</div>
+              <p class="response-desc" id="responseDesc">No motion yet. Peak inter-storey drift will classify the response.</p>
+              <div class="response-meter" aria-hidden="true">
+                <div class="response-meter-fill" id="responseMeter" style="width:0%"></div>
+                <span class="meter-mark" style="left:40%"></span>
+                <span class="meter-mark" style="left:100%"></span>
+              </div>
+              <div class="meter-labels"><span>0%</span><span>0.20%</span><span>0.50%+</span></div>
+              <p class="threshold-note">Model thresholds: low &lt; 0.20% · moderate &lt; 0.50% · high ≥ 0.50% peak drift.</p>
+            </div>
+
+            <div class="metric-list">
+              <div class="metric-row"><span>Number of floors</span><strong id="metricFloors">6</strong></div>
+              <div class="metric-row"><span>Total building mass</span><strong id="metricMass">1,080 t</strong></div>
+              <div class="metric-row"><span>Peak floor displacement</span><strong id="metricDisp">0.0 mm</strong></div>
+              <div class="metric-row"><span>Peak inter-storey drift</span><strong id="metricDrift">0.00%</strong></div>
+              <div class="metric-row"><span>Current excitation</span><strong id="metricExcitation">0.80 Hz</strong></div>
+              <div class="metric-row"><span>Structural damping</span><strong id="metricDamping">ON · 5.0%</strong></div>
+              <div class="metric-row"><span>Tuned mass damper</span><strong id="metricTmd">Off</strong></div>
+            </div>
+
+            <div class="natfreq-block">
+              <div class="natfreq-head">
+                <span>Natural frequencies</span>
+                <span class="method-tag">eigenvalue solve</span>
+              </div>
+              <div class="freq-chips" id="naturalFreqChips"></div>
+              <small id="natfreqNote">Lowest natural frequencies of the current model.</small>
+            </div>
+
+            <div class="resonance-callout" id="resonanceCallout" data-state="far">
+              <span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8h2.3l1.6-4 2.6 8 1.8-4h4.7" /></svg></span>
+              <div>
+                <strong id="resonanceTitle">Resonance proximity</strong>
+                <p id="resonanceText">Excitation is away from the fundamental frequency.</p>
+              </div>
+            </div>
+
+            <div class="assumption-block">
+              <span class="assumption-title">Model assumptions</span>
+              <div class="assumption-chips">
+                <span>Linear elastic</span>
+                <span>Rigid floors</span>
+                <span>Fixed base</span>
+                <span>Rayleigh damping</span>
+                <span>No soil interaction</span>
+              </div>
+            </div>
+
+            <div class="insight-disclaimer">
+              <strong>Educational approximation.</strong>
+              This tool does not certify, verify, or assess the safety of any real building. Real design requires code-based analysis and licensed engineering judgement.
+            </div>
+          </div>
+        </aside>
+      </section>
+      <!-- Interactive 3D city preview -->
+      <section class="city-world" id="cityWorld" aria-label="Interactive 3D residential neighborhood">
+        <div id="cityScene" class="city-scene"></div>
+
+        <div class="city-overlay">
+          <div class="city-topline">
+            <div class="world-label"><span class="world-pulse"></span> SHAKESAFE / CITY VIEW</div>
+            <div class="world-tools">
+              <button type="button" id="cityResetView" title="Reset camera" aria-label="Reset camera">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 8 3l5 4.5" /><path d="M4.6 6.6V13h6.8V6.6" /></svg>
+              </button>
+              <button type="button" id="cityFocusSelected" title="Focus selected building" aria-label="Focus selected building">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2" /><path d="M8 1.4v2.4M8 12.2v2.4M1.4 8h2.4M12.2 8h2.4" /></svg>
+              </button>
+              <button type="button" id="toggleCityView" class="city-view-toggle" aria-expanded="false" aria-controls="cityWorld">
+                <svg class="icon-expand" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3H13v3.5M6.5 13H3V9.5M13 3 9.4 6.6M3 13l3.6-3.6" /></svg>
+                <span>Expand 3D city</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="city-bottomline">
+            <div class="city-selected">
+              <span class="city-kicker">SELECTED STRUCTURE</span>
+              <strong id="citySelectedName">Parkline Residence</strong>
+              <span id="citySelectedMeta">06 floors · Concrete frame</span>
+            </div>
+            <div class="city-hint">Drag to orbit <i></i> Scroll to zoom <i></i> Click a building to inspect</div>
+          </div>
+
+          <div class="city-loading" id="cityLoading">Preparing 3D neighborhood…</div>
+        </div>
+      </section>
+      </section>
+
+      <!-- Section: Response analysis -->
+      <section class="site-section" id="analysis" aria-labelledby="analysisRibbon">
+        <header class="section-ribbon">
+          <span class="ribbon-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 13c2.6 0 2.6-9.5 5.2-9.5S9.3 13 11.9 13s2.6-4.4 2.6-4.4" /></svg></span>
+          <h2 class="ribbon-title" id="analysisRibbon">Response Analysis</h2>
+          <span class="ribbon-meta">Frequency · modes · history</span>
+        </header>
+
+      <section class="analysis-section" aria-label="Analytical views">
+        <div class="analysis-grid">
+          <!-- Resonance chart -->
+          <article class="panel chart-card resonance-card">
+            <div class="panel-head chart-head">
+              <div>
+                <p class="kicker">Frequency domain</p>
+                <h2>Resonance response</h2>
+              </div>
+              <div class="chart-actions">
+                <div class="segmented small" id="scaleToggle" role="group" aria-label="Frequency response scale">
+                  <button type="button" class="is-active" data-scale="log">Log</button>
+                  <button type="button" data-scale="linear">Linear</button>
+                </div>
+              </div>
+            </div>
+            <p class="chart-subtitle">Steady-state roof displacement amplitude versus excitation frequency at the current ground-motion intensity. Dashed lines mark natural frequencies.</p>
+            <div class="chart-box tall">
+              <canvas id="resonanceChart" aria-label="Frequency response curve of the building"></canvas>
+              <div class="chart-placeholder" id="resonancePlaceholder" hidden>Chart library unavailable.</div>
+            </div>
+            <div class="chart-footer">
+              <div class="chart-legend">
+                <span><i class="line-swatch cyan"></i>Roof displacement</span>
+                <span><i class="line-swatch dashed"></i>Natural frequency</span>
+                <span><i class="dot-swatch amber"></i>Resonance peak</span>
+              </div>
+              <span class="chart-note" id="resonanceNote">Undamped idealisation can show unbounded theoretical peaks.</span>
+            </div>
+          </article>
+
+          <!-- Mode viewer -->
+          <article class="panel mode-card">
+            <div class="panel-head chart-head">
+              <div>
+                <p class="kicker">Modal analysis</p>
+                <h2>Mode shapes</h2>
+              </div>
+              <span class="method-tag" id="modeCountTag">6 modes</span>
+            </div>
+            <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="Structural modes"></div>
+            <div class="mode-canvas-wrap">
+              <canvas id="modeCanvas" aria-label="Selected structural mode shape"></canvas>
+            </div>
+            <div class="mode-info">
+              <div><span>Mode</span><strong id="modeNumber">1 of 6</strong></div>
+              <div><span>Frequency</span><strong id="modeFrequency">0.61 Hz</strong></div>
+              <div><span>Period</span><strong id="modePeriod">1.64 s</strong></div>
+            </div>
+            <p class="chart-note" id="modeNote">Mode shapes are normalised displacement patterns of the linear model.</p>
+          </article>
+
+          <!-- Damping comparison -->
+          <article class="panel damping-card">
+            <div class="panel-head chart-head">
+              <div>
+                <p class="kicker">Energy dissipation</p>
+                <h2>Damping comparison</h2>
+              </div>
+              <span class="method-tag" id="dampingTag">Damped vs undamped</span>
+            </div>
+            <div class="compare-metrics">
+              <div class="compare-metric damped"><span>Peak · damped</span><strong id="dampedPeak">0.0 mm</strong></div>
+              <div class="compare-metric undamped"><span>Peak · undamped</span><strong id="undampedPeak">0.0 mm</strong></div>
+              <div class="compare-metric delta"><span>Peak reduction</span><strong id="dampingReduction">—</strong></div>
+            </div>
+            <div class="chart-box">
+              <canvas id="dampingChart" aria-label="Roof displacement time history with and without damping"></canvas>
+              <div class="chart-placeholder" id="dampingPlaceholder">Start the simulation to compare damped and undamped response over time.</div>
+            </div>
+            <div class="chart-footer">
+              <div class="chart-legend">
+                <span><i class="line-swatch cyan"></i>Damped</span>
+                <span><i class="line-swatch amber"></i>Undamped</span>
+              </div>
+              <span class="chart-note" id="dampingRmsNote">With and without structural damping; all other settings identical.</span>
+            </div>
+          </article>
+
+          <!-- TMD -->
+          <article class="panel tmd-card">
+            <div class="panel-head chart-head">
+              <div>
+                <p class="kicker">Vibration control</p>
+                <h2>Tuned mass damper</h2>
+              </div>
+              <div class="field-actions">
+                <span class="method-tag" id="tmdTag">Off</span>
+                <label class="switch" title="Enable the tuned mass damper">
+                  <input type="checkbox" id="tmdToggle" aria-label="Enable tuned mass damper" />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="tmd-layout">
+              <div class="tmd-controls">
+                <div class="field tiny">
+                  <div class="field-head">
+                    <label for="tmdMass">Damper mass</label>
+                    <output class="value-chip" id="tmdMassValue" for="tmdMass">5.0%</output>
+                  </div>
+                  <input class="range" type="range" id="tmdMass" min="1" max="20" step="0.5" value="5" />
+                  <div class="field-foot"><span>1%</span><span id="tmdMassNote">54 t</span><span>20%</span></div>
+                </div>
+                <div class="field tiny">
+                  <div class="field-head">
+                    <label for="tmdStiffness">Damper stiffness</label>
+                    <output class="value-chip" id="tmdStiffnessValue" for="tmdStiffness">1.50 MN/m</output>
+                  </div>
+                  <input class="range" type="range" id="tmdStiffness" min="0.1" max="40" step="0.1" value="1.5" />
+                </div>
+                <div class="field tiny">
+                  <div class="field-head">
+                    <label for="tmdDamping">Damper damping</label>
+                    <output class="value-chip" id="tmdDampingValue" for="tmdDamping">40 kN·s/m</output>
+                  </div>
+                  <input class="range" type="range" id="tmdDamping" min="0" max="500" step="5" value="40" />
+                </div>
+                <div class="tmd-tune-row">
+                  <button type="button" class="mini-btn wide" id="tmdAutoTune">Auto-tune to first mode</button>
+                  <span class="tmd-readout" id="tmdReadout">f<sub>d</sub> 0.00 Hz · ζ<sub>d</sub> 0.0%</span>
+                </div>
+              </div>
+
+              <div class="tmd-chart-col">
+                <div class="compare-metrics tight">
+                  <div class="compare-metric damped"><span>Peak · with TMD</span><strong id="tmdWithPeak">0.0 mm</strong></div>
+                  <div class="compare-metric undamped"><span>Peak · without</span><strong id="tmdWithoutPeak">0.0 mm</strong></div>
+                  <div class="compare-metric delta"><span>Reduction</span><strong id="tmdReduction">—</strong></div>
+                </div>
+                <div class="chart-box small">
+                  <canvas id="tmdChart" aria-label="Roof displacement time history with and without tuned mass damper"></canvas>
+                  <div class="chart-placeholder" id="tmdPlaceholder">Run the simulation to compare the response with and without the damper.</div>
+                </div>
+                <div class="chart-legend tmd-legend">
+                  <span><i class="line-swatch cyan"></i>With TMD</span>
+                  <span><i class="line-swatch amber"></i>Without TMD</span>
+                </div>
+              </div>
+            </div>
+            <p class="chart-note">The damper is modelled as an additional mass on the roof connected by a linear spring and dashpot. Auto-tune uses the Den Hartog approximation.</p>
+            <p class="chart-note" id="tmdRmsNote">RMS amplitude will appear after a simulation run.</p>
+          </article>
+        </div>
+      </section>
+      </section>
+
+      <!-- Learn section - each topic its own big section -->
+      <section class="content-section site-section" id="learn" aria-labelledby="learnTitle">
+        <header class="section-ribbon">
+          <span class="ribbon-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13.5V9M6 13.5V5M10 13.5V7.5M14 13.5V2.5" /></svg></span>
+          <h2 class="ribbon-title" id="learnRibbon">The Model Behind the Motion</h2>
+          <span class="ribbon-meta">Mechanics</span>
+        </header>
+
+        <div class="section-heading">
+          <h2 id="learnTitle">Learn the mechanics</h2>
+          <p>ShakeSafe solves a simplified linear structural dynamics problem. The goal is intuition, not certification.</p>
+        </div>
+
+        <!-- Topic 1 -->
+        <article class="learn-topic">
+          <div class="topic-decor" aria-hidden="true"></div>
+          <div class="topic-head">
+            <span class="topic-kicker"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 5.5h5M2 10.5h5M9.5 3 14 13M14 3 9.5 13" /></svg></span>Core model</span>
+            <h2>The equation of motion</h2>
+          </div>
+          <div class="equation-block">
+            <div class="equation-big equation-interactive" data-equation="eom">
+              <button type="button" class="eq-term" data-term="mass">M ẍ</button>
+              <span class="eq-op">+</span>
+              <button type="button" class="eq-term" data-term="damping">C ẋ</button>
+              <span class="eq-op">+</span>
+              <button type="button" class="eq-term" data-term="stiffness">K x</button>
+              <span class="eq-op">=</span>
+              <button type="button" class="eq-term" data-term="ground">−M 1 a<sub>g</sub>(t)</button>
+              <button type="button" class="eq-toggle" aria-expanded="false" aria-controls="eomExplain">
+                <span>Terms</span>
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5 8 10l4-3.5" /></svg>
+              </button>
+            </div>
+            <div class="equation-explain" id="eomExplain">
+              <div class="eq-row" data-term="mass"><span class="eq-sym">M ẍ</span><span>Inertial term. <em>M</em> is the diagonal floor-mass matrix and <em>ẍ</em> the floor accelerations.</span></div>
+              <div class="eq-row" data-term="damping"><span class="eq-sym">C ẋ</span><span>Energy dissipation. <em>C</em> is the Rayleigh damping matrix and <em>ẋ</em> the floor velocities.</span></div>
+              <div class="eq-row" data-term="stiffness"><span class="eq-sym">K x</span><span>Elastic restoring force. <em>K</em> is the tridiagonal shear-frame stiffness and <em>x</em> the floor displacements.</span></div>
+              <div class="eq-row" data-term="ground"><span class="eq-sym">−M 1 a<sub>g</sub>(t)</span><span>Effective earthquake load: ground acceleration pushes every mass through the influence vector 1.</span></div>
+            </div>
+          </div>
+          <p class="topic-lead">Each floor is a lumped mass connected to its neighbours by a storey spring. With the base fixed, ground acceleration enters as an inertial force. SI units throughout.</p>
+          <div class="topic-body">
+            <div class="topic-col">
+              <h4>Matrices</h4>
+              <ul>
+                <li><strong>M</strong> — diagonal floor masses (plus damper mass when enabled).</li>
+                <li><strong>K</strong> — tridiagonal shear-frame stiffness from storey stiffness k.</li>
+                <li><strong>C</strong> — Rayleigh damping <em>C = aM + bK</em>, fitted at the first and highest modes.</li>
+              </ul>
+            </div>
+            <div class="topic-col">
+              <h4>Numerical method</h4>
+              <ul>
+                <li>Second-order system written as first-order state-space.</li>
+                <li>Classical fourth-order Runge–Kutta integration (0.3–2 ms step).</li>
+                <li>Eigenvalues via Math.js, mass-normalised symmetric eigenproblem.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Topic 2 -->
+        <article class="learn-topic">
+          <div class="topic-decor" aria-hidden="true"></div>
+          <div class="topic-head">
+            <span class="topic-kicker"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 13.5v-4M8 13.5v-9M13.5 13.5v-6" /></svg></span>Modal basis</span>
+            <h2>Natural frequencies &amp; modes</h2>
+          </div>
+          <p class="topic-lead">The undamped eigenproblem <em>Kφ = ω²Mφ</em> is solved in symmetric standard form using <em>M<sup>−1/2</sup></em>. Eigenvectors normalised so <em>φ<sup>T</sup>Mφ = 1</em>. Frequencies in hertz, <em>f = ω / 2π</em>.</p>
+          <p>A real building has many more degrees of freedom. The shear-frame idealisation captures the lowest lateral modes that typically dominate earthquake response.</p>
+        </article>
+
+        <!-- Topic 3 -->
+        <article class="learn-topic">
+          <div class="topic-decor" aria-hidden="true"></div>
+          <div class="topic-head">
+            <span class="topic-kicker"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 13c2.6 0 2.6-9.5 5.2-9.5S9.3 13 11.9 13s2.6-4.4 2.6-4.4" /></svg></span>Frequency domain</span>
+            <h2>Frequency response</h2>
+          </div>
+          <p class="topic-lead">The resonance curve uses modal superposition. For each excitation frequency Ω, the complex roof response is</p>
+          <div class="equation-block">
+            <div class="equation-big equation-interactive" data-equation="frf">
+              <button type="button" class="eq-term" data-term="response">X<sub>roof</sub>(Ω)</button>
+              <span class="eq-op">=</span>
+              <button type="button" class="eq-term" data-term="sum">Σ<sub>r</sub></button>
+              <button type="button" class="eq-term" data-term="shape">φ<sub>r,roof</sub></button>
+              <button type="button" class="eq-term" data-term="force">p<sub>r</sub></button>
+              <span class="eq-op">/</span>
+              <span class="eq-op">(</span>
+              <button type="button" class="eq-term" data-term="omega">ω<sub>r</sub>²</button>
+              <span class="eq-op">−</span>
+              <button type="button" class="eq-term" data-term="excite">Ω²</button>
+              <span class="eq-op">+</span>
+              <button type="button" class="eq-term" data-term="modalzeta">2iζ<sub>r</sub>ω<sub>r</sub>Ω</button>
+              <span class="eq-op">)</span>
+              <button type="button" class="eq-toggle" aria-expanded="false" aria-controls="frfExplain">
+                <span>Terms</span>
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5 8 10l4-3.5" /></svg>
+              </button>
+            </div>
+            <div class="equation-explain" id="frfExplain">
+              <div class="eq-row" data-term="response"><span class="eq-sym">X<sub>roof</sub>(Ω)</span><span>Complex roof displacement amplitude at the excitation frequency Ω.</span></div>
+              <div class="eq-row" data-term="sum"><span class="eq-sym">Σ<sub>r</sub></span><span>Superposition over every mass-normalised mode <em>r</em>.</span></div>
+              <div class="eq-row" data-term="shape"><span class="eq-sym">φ<sub>r,roof</sub></span><span>Roof entry of the mode shape for mode <em>r</em>.</span></div>
+              <div class="eq-row" data-term="force"><span class="eq-sym">p<sub>r</sub></span><span>Modal force, <em>p<sub>r</sub> = −a<sub>g</sub> φ<sub>r</sub><sup>T</sup>M1</em>.</span></div>
+              <div class="eq-row" data-term="omega"><span class="eq-sym">ω<sub>r</sub>²</span><span>Squared natural frequency of mode <em>r</em>.</span></div>
+              <div class="eq-row" data-term="excite"><span class="eq-sym">Ω²</span><span>Squared excitation frequency. Resonance occurs as Ω approaches ω<sub>r</sub>.</span></div>
+              <div class="eq-row" data-term="modalzeta"><span class="eq-sym">2iζ<sub>r</sub>ω<sub>r</sub>Ω</span><span>Imaginary damping term built from the modal damping ratio ζ<sub>r</sub>.</span></div>
+            </div>
+          </div>
+          <p>where <em>p<sub>r</sub> = −a<sub>g</sub> φ<sub>r</sub><sup>T</sup>M1</em> is the modal force. Peaks occur near natural frequencies. Reducing damping sharpens and raises those peaks.</p>
+        </article>
+
+        <!-- Topic 4 -->
+        <article class="learn-topic">
+          <div class="topic-decor" aria-hidden="true"></div>
+          <div class="topic-head">
+            <span class="topic-kicker"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 13V3.5M6.5 13V5M10 13V6.5M13.5 13V8" /></svg></span>Damage proxy</span>
+            <h2>Inter-storey drift</h2>
+          </div>
+          <p class="topic-lead">Drift is the relative horizontal displacement between adjacent floors divided by storey height — a common damage proxy in seismic design (actual limits are code-dependent).</p>
+          <div class="equation-block">
+            <div class="equation-big equation-interactive" data-equation="drift">
+              <button type="button" class="eq-term" data-term="dr">DR<sub>i</sub></button>
+              <span class="eq-op">=</span>
+              <button type="button" class="eq-term" data-term="gap">|x<sub>i</sub> − x<sub>i−1</sub>|</button>
+              <span class="eq-op">/</span>
+              <button type="button" class="eq-term" data-term="height">h<sub>storey</sub></button>
+              <button type="button" class="eq-toggle" aria-expanded="false" aria-controls="driftExplain">
+                <span>Terms</span>
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5 8 10l4-3.5" /></svg>
+              </button>
+            </div>
+            <div class="equation-explain" id="driftExplain">
+              <div class="eq-row" data-term="dr"><span class="eq-sym">DR<sub>i</sub></span><span>Inter-storey drift ratio of storey <em>i</em>.</span></div>
+              <div class="eq-row" data-term="gap"><span class="eq-sym">|x<sub>i</sub> − x<sub>i−1</sub>|</span><span>Relative horizontal displacement between adjacent floor levels.</span></div>
+              <div class="eq-row" data-term="height"><span class="eq-sym">h<sub>storey</sub></span><span>Storey height, 3.2 m by default.</span></div>
+            </div>
+          </div>
+          <p>ShakeSafe's response indicator uses fixed educational thresholds: <strong>LOW</strong> below 0.20%, <strong>MODERATE</strong> from 0.20% to 0.50%, <strong>HIGH</strong> at or above 0.50% peak drift.</p>
+        </article>
+
+        <!-- Topic 5 -->
+        <article class="learn-topic">
+          <div class="topic-decor" aria-hidden="true"></div>
+          <div class="topic-head">
+            <span class="topic-kicker"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5v3M8 11.5v3M5.2 4.5h5.6v7H5.2z" /><path d="M4 14.5h8" /></svg></span>Vibration control</span>
+            <h2>Tuned mass damper</h2>
+          </div>
+          <p class="topic-lead">A TMD is a secondary roof mass linked by a spring and dashpot. Tuned near the building's fundamental frequency, it oscillates out of phase and absorbs vibration energy.</p>
+          <p>The module adds one degree of freedom, shifting natural frequencies and mode shapes. Auto-tune uses the classical Den Hartog relations for mass ratio μ:</p>
+          <div class="equation-block">
+            <div class="equation-big equation-interactive" data-equation="tmd">
+              <button type="button" class="eq-term" data-term="tuning">ω<sub>d</sub>/ω<sub>1</sub></button>
+              <span class="eq-op">≈</span>
+              <button type="button" class="eq-term" data-term="ratio">1/(1+μ)</button>
+              <span class="eq-op">·</span>
+              <button type="button" class="eq-term" data-term="zetad">ζ<sub>d</sub></button>
+              <span class="eq-op">≈</span>
+              <button type="button" class="eq-term" data-term="zetaopt">√(3μ / 8(1+μ))</button>
+              <button type="button" class="eq-toggle" aria-expanded="false" aria-controls="tmdExplain">
+                <span>Terms</span>
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5 8 10l4-3.5" /></svg>
+              </button>
+            </div>
+            <div class="equation-explain" id="tmdExplain">
+              <div class="eq-row" data-term="tuning"><span class="eq-sym">ω<sub>d</sub>/ω<sub>1</sub></span><span>Damper frequency divided by the fundamental building frequency.</span></div>
+              <div class="eq-row" data-term="ratio"><span class="eq-sym">1/(1+μ)</span><span>Optimal tuning ratio from the classical Den Hartog relations.</span></div>
+              <div class="eq-row" data-term="mu"><span class="eq-sym">μ</span><span>Mass ratio: damper mass divided by the total building mass.</span></div>
+              <div class="eq-row" data-term="zetad"><span class="eq-sym">ζ<sub>d</sub></span><span>Damping ratio of the damper itself.</span></div>
+              <div class="eq-row" data-term="zetaopt"><span class="eq-sym">√(3μ / 8(1+μ))</span><span>Optimal damper damping ratio for the given mass ratio.</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Topic 6 -->
+        <article class="learn-topic topic-limits">
+          <div class="topic-decor" aria-hidden="true"></div>
+          <div class="topic-head">
+            <span class="topic-kicker"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5 13 3.6v3.9c0 3-2.1 5.2-5 6.5-2.9-1.3-5-3.5-5-6.5V3.6L8 1.5Z" /><path d="M8 5.2v2.6M8 9.9v.2" /></svg></span>Scope &amp; limits</span>
+            <h2>Assumptions, limits &amp; honest interpretation</h2>
+          </div>
+          <div class="limits-grid">
+            <div class="limits-col">
+              <h4>Structural idealisation</h4>
+              <ul>
+                <li>Linear elastic storey springs; no yielding, cracking, P-delta or soil–structure interaction.</li>
+                <li>Rigid floor diaphragms; mass lumped at floor levels; torsional and vertical motion ignored.</li>
+                <li>One lateral DOF per floor, plus one for the TMD.</li>
+                <li>Fixed base; ground motion prescribed as base acceleration.</li>
+              </ul>
+            </div>
+            <div class="limits-col">
+              <h4>Damping &amp; signals</h4>
+              <ul>
+                <li>Rayleigh damping is an idealisation; real damping is nonlinear and amplitude-dependent.</li>
+                <li>Illustrative presets are deterministic synthetic signals, not recordings.</li>
+                <li>Undamped resonance can grow without bound; the simulator pauses past its validity cap.</li>
+                <li>Mode shapes and response plots use the undamped mode basis with modal damping.</li>
+              </ul>
+            </div>
+            <div class="limits-col">
+              <h4>Honest use</h4>
+              <ul>
+                <li>The response indicator is a classroom heuristic with stated thresholds.</li>
+                <li>No serviceability, ultimate-limit, ductility, or code compliance check is performed.</li>
+                <li>Never use this model to declare a real building safe or unsafe.</li>
+                <li>Build intuition — then consult qualified engineers for real work.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="topic-disclaimer"><strong>Educational approximation.</strong> This tool does not certify, verify, or assess the safety of any real building.</p>
+        </article>
+      </section>
+
+      <!-- About -->
+      <section class="content-section about-section site-section" id="about" aria-labelledby="aboutTitle">
+        <header class="section-ribbon">
+          <span class="ribbon-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.2v4M8 4.6v.1" /></svg></span>
+          <h2 class="ribbon-title" id="aboutRibbon">About the Project</h2>
+          <span class="ribbon-meta">Scope &amp; credits</span>
+        </header>
+        <div class="about-card">
+          <div>
+            <h2 id="aboutTitle">A classroom in a browser.</h2>
+            <p>ShakeSafe is an interactive educational simulator built with HTML5, CSS3, vanilla JavaScript, the Canvas API, Chart.js and Math.js. All motion is driven by a live multi-degree-of-freedom structural model — there are no canned animations or random response data.</p>
+            <p class="about-fineprint">Not affiliated with any building code, testing laboratory, or emergency service. In an actual earthquake, follow local emergency guidance.</p>
+          </div>
+          <div class="about-specs">
+            <div><span>Idealisation</span><strong>Clamped shear frame</strong></div>
+            <div><span>Degrees of freedom</span><strong>1–10 + TMD</strong></div>
+            <div><span>Integration</span><strong>Classical RK4</strong></div>
+            <div><span>Eigen solver</span><strong>Math.js</strong></div>
+            <div><span>Charts</span><strong>Chart.js 4</strong></div>
+            <div><span>Units</span><strong>SI internally</strong></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 34 34" fill="none" width="30" height="30">
+            <rect x="0.5" y="0.5" width="33" height="33" rx="0" fill="#b45324" stroke="#8f3f1a" />
+            <path d="M10 24V12.5h3.6V24H10Zm5.2 0V8.5h3.6V24h-3.6Zm5.2 0v-7.4h3.6V24h-3.6Z" fill="#fdf6ea" />
+            <path d="M5.5 27.2c1.4 0 1.4-1.7 2.8-1.7s1.4 1.7 2.8 1.7 1.4-1.7 2.8-1.7 1.4 1.7 2.8 1.7 1.4-1.7 2.8-1.7 1.4 1.7 2.8 1.7 1.4-1.7 2.8-1.7" stroke="#f3c9a2" stroke-width="1.2" stroke-linecap="round" opacity=".8" />
+          </svg>
+        </span>
+        <div>
+          <strong>Shake<span>Safe</span></strong>
+          <p>An educational structural-resonance lab, built to make earthquake engineering intuitive.</p>
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#simulator">Simulator</a>
+        <a href="#cityWorld">3D city</a>
+        <a href="#learn">Learn</a>
+        <a href="#about">About</a>
+      </nav>
+      <p class="footer-note">
+        Educational approximation only — not a safety assessment tool.
+        <span>Built with HTML, CSS, vanilla JavaScript, Canvas, Three.js, Chart.js and Math.js.</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Expanded 3D city view -->
+  <div id="cityExpandView" class="city-expand-view" hidden aria-label="Expanded 3D city simulation">
+    <button type="button" id="closeCityExpand" class="close-city-expand" title="Close expanded view" aria-label="Close expanded 3D city view">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+    </button>
+    <div class="city-expand-hud">
+      <div class="city-expand-label">3D CITY — STRUCTURAL FOCUS</div>
+      <div class="city-expand-controls">
+        <button type="button" id="expandStartBtn" class="btn btn-primary">
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="15" height="15"><path d="M4.5 2.8 13 8l-8.5 5.2V2.8Z" fill="currentColor"/></svg>
+          </span>
+          <span id="expandStartLabel">Run simulation</span>
+        </button>
+        <button type="button" id="expandResetBtn" class="btn btn-ghost">Reset</button>
+      </div>
+      <div class="city-expand-params">
+        <div class="param-chip"><span>Material</span><strong id="expandMaterial">Concrete</strong></div>
+        <div class="param-chip"><span>Floors</span><strong id="expandFloors">6</strong></div>
+        <div class="param-chip"><span>Intensity</span><strong id="expandIntensity">0.25 g</strong></div>
+        <div class="param-chip"><span>Frequency</span><strong id="expandFrequency">0.80 Hz</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const toggle = document.getElementById("toggleCityView");
+      const closeExpand = document.getElementById("closeCityExpand");
+      const expandView = document.getElementById("cityExpandView");
+      const expandStart = document.getElementById("expandStartBtn");
+      const expandReset = document.getElementById("expandResetBtn");
+      const startBtn = document.getElementById("startBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const nightToggle = document.getElementById("nightToggle");
+      const startLabel = document.getElementById("startLabel");
+      const startIcon = document.getElementById("startIcon");
+      const expandStartLabel = document.getElementById("expandStartLabel");
+      const nightLabel = nightToggle ? nightToggle.querySelector(".night-label") : null;
+
+      const ICON_EXPAND = '<svg class="icon-expand" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3H13v3.5M6.5 13H3V9.5M13 3 9.4 6.6M3 13l3.6-3.6"/></svg>';
+      const ICON_COLLAPSE = '<svg class="icon-collapse" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13V9.5h3.5M11 3v3.5H7.5M5 13l4-4M11 3 7 7"/></svg>';
+
+      const isExpanded = () => document.body.classList.contains("city-expanded");
+
+      // Ask the 3D canvas (and any other resize-aware view) to remeasure.
+      const nudgeResize = () => {
+        window.requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+        window.setTimeout(() => window.dispatchEvent(new Event("resize")), 160);
+      };
+
+      // Expand / collapse 3D city
+      const setExpanded = (expanded) => {
+        document.body.classList.toggle("city-expanded", expanded);
+        expandView.hidden = !expanded;
+        toggle.setAttribute("aria-expanded", String(expanded));
+        toggle.innerHTML = expanded ? ICON_COLLAPSE + '<span>Collapse 3D city</span>' : ICON_EXPAND + '<span>Expand 3D city</span>';
+        toggle.setAttribute("title", expanded ? "Collapse back to the full dashboard" : "Open the 3D city in a dedicated simulation view");
+        syncParams();
+        nudgeResize();
+        if (expanded) closeExpand.focus({ preventScroll: true });
+        else toggle.focus({ preventScroll: true });
+      };
+
+      toggle.addEventListener("click", () => setExpanded(!isExpanded()));
+      closeExpand.addEventListener("click", () => setExpanded(false));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && isExpanded()) setExpanded(false);
+      });
+
+      // Mirror start/reset
+      if (expandStart && startBtn) expandStart.addEventListener("click", () => startBtn.click());
+      if (expandReset && resetBtn) expandReset.addEventListener("click", () => resetBtn.click());
+
+      // Keep the expanded-view chips and run button in sync with the real model.
+      const syncParams = () => {
+        const app = window.__shakesafe;
+        const em = document.getElementById("expandMaterial");
+        const ef = document.getElementById("expandFloors");
+        const ei = document.getElementById("expandIntensity");
+        const efr = document.getElementById("expandFrequency");
+
+        if (app && app.state && app.state.config && app.state.excitation) {
+          const c = app.state.config;
+          const ex = app.state.excitation;
+          const cfg = app.cfg;
+          const material = (cfg.MATERIALS[c.material] || {}).label || c.material;
+          if (em) em.textContent = material;
+          if (ef) ef.textContent = String(c.floors);
+          if (ei) ei.textContent = cfg.formatPga(ex.pgaG);
+          if (efr) efr.textContent = cfg.formatHz(ex.frequency, 2);
+        } else {
+          // Fallback before the app has booted: read the dashboard controls.
+          const active = document.querySelector(".material-btn.is-active .material-name");
+          const f = document.getElementById("floorsValue");
+          const i = document.getElementById("intensityValue");
+          const fr = document.getElementById("frequencyValue");
+          if (em && active) em.textContent = active.textContent;
+          if (ef && f) ef.textContent = f.textContent;
+          if (ei && i) ei.textContent = i.textContent;
+          if (efr && fr) efr.textContent = fr.textContent;
+        }
+
+        if (expandStartLabel && startLabel) {
+          const map = {
+            "Start simulation": "Run simulation",
+            "Pause simulation": "Pause simulation",
+            "Resume simulation": "Resume simulation",
+            "Restart simulation": "Restart simulation"
+          };
+          expandStartLabel.textContent = map[startLabel.textContent.trim()] || startLabel.textContent;
+        }
+        if (expandStart && startBtn) {
+          expandStart.classList.toggle("is-running", startBtn.classList.contains("is-running"));
+        }
+        const expandIcon = expandStart ? expandStart.querySelector(".btn-icon") : null;
+        if (expandIcon && startIcon) expandIcon.innerHTML = startIcon.innerHTML;
+      };
+      window.setInterval(syncParams, 500);
+      if (startBtn) startBtn.addEventListener("click", () => window.setTimeout(syncParams, 0));
+
+      // Night mode
+      const applyTheme = (dark) => {
+        document.body.classList.toggle("theme-night", dark);
+        nightToggle.setAttribute("aria-pressed", String(dark));
+        if (nightLabel) nightLabel.textContent = dark ? "Day" : "Night";
+        localStorage.setItem("shakesafe-theme", dark ? "night" : "day");
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#0b0d12" : "#faf7f0");
+        // Notify charts / other components that repaint on theme change.
+        window.dispatchEvent(new CustomEvent("shakesafe:theme", { detail: { night: dark } }));
+      };
+
+      const saved = localStorage.getItem("shakesafe-theme");
+      if (saved === "night") applyTheme(true);
+
+      nightToggle.addEventListener("click", () => applyTheme(!document.body.classList.contains("theme-night")));
+    })();
+  </script>
+
+  <noscript>
+    <div class="noscript">ShakeSafe requires JavaScript to run the structural simulation.</div>
+  </noscript>
+</body>
+</html>
